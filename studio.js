@@ -311,17 +311,28 @@ function render() {
     }
     if (card.children.length>1) roster.append(card)
   }
-  group('Руководство',DIRECTOR_ORDER.filter(k=>!team.value||k===team.value).map(k=>[data.directors?.[k],DIRECTOR_TITLES[k]]))
+  group('Руководство',DIRECTOR_ORDER.filter(k=>!team.value||k===team.value).flatMap(k=>{
+    const entry=data.directors?.[k]
+    const names=typeof entry==='string'?entry.split(',').map(name=>name.trim()):[entry]
+    return names.map(name=>[name,DIRECTOR_TITLES[k]])
+  }))
   for (const k of TEAM_ORDER) {
     if (team.value && team.value!==k) continue
     group(TEAM_NAMES[k],RANK_ORDER.flatMap(rank=>(data.teams[k]?.[rank]||[]).map(member=>[member,RANK_TITLES[rank]])))
   }
   if (!roster.children.length) append(roster,'p','Никого не нашли. Измени ник или направление.')
+  roster.dispatchEvent(new Event('render'))
 }
 search.oninput = team.onchange = render
 async function refresh() {
   if (busy || $('#members').hidden || document.hidden) return
   busy=true
+  if (!data && location.protocol==='file:') {
+    // Browsers block local JSON requests when opening index.html directly.
+    data={"directors":{"owner":"BTZhora, Onlyyy43, lipMellie","general":"n1ckf1nder","production":"albibekk","creative":"stfuhamorry","brand":"","art":"the_pat4","lit":"","nya":"theburabakara"},"teams":{"production":{"trainee":["xyu0777_25616","stolock","limesweet","qwazyaa","hawertyyy","chpurik0"],"junior":[],"middle":[],"senior":[]},"creative":{"trainee":["wet0680","xyu0777_25616","stolock","conchababki_00006","limesweet","ziv0635","hawertyyy","chpurik0","_0591"],"junior":["zxcmus"],"middle":[],"senior":[]},"art":{"trainee":[],"junior":[],"middle":[],"senior":[]},"lit":{"trainee":["api_gold"],"junior":[],"middle":[],"senior":[]},"brand":{"trainee":[],"junior":[],"middle":[],"senior":[]},"nya":{"trainee":["stolock"],"junior":[],"middle":[],"senior":[]}}}
+    $('#source').textContent='Сохранённый состав · проверяем обновления'
+    render()
+  }
   if (!data) json('data.json').then(snapshot=>{
     if (!data && snapshot.teams) {
       data=snapshot
@@ -353,7 +364,11 @@ function route() {
   else window.scrollTo(0,0)
   refresh()
 }
-window.addEventListener('hashchange',route)
+window.addEventListener('hashchange',()=>{
+  if ($('#souls').open) $('#souls').close()
+  if (!reduced.matches && document.startViewTransition) document.startViewTransition(route)
+  else route()
+})
 document.addEventListener('visibilitychange',refresh)
 setInterval(refresh,30000)
 route()

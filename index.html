@@ -14,6 +14,7 @@
 <meta property="og:image" content="icon.png" />
 <link rel="stylesheet" href="studio.css">
 <script defer src="studio.js"></script>
+<script defer src="effects.js"></script>
 </head>
 <body>
 <header><div class="wrap row">
@@ -53,6 +54,13 @@
 <h2>Команда</h2>
 <div class="filters"><input type="search" id="search" placeholder="Поиск по нику" aria-label="Поиск по нику"><select id="team" aria-label="Направление"><option value="">Все направления</option></select></div>
 <p id="source" role="status">Загружаем состав…</p>
+<div id="sky" hidden>
+  <div id="map"><svg viewBox="0 0 400 400" aria-hidden="true"></svg><img src="icon.png" alt="BTZProduction"></div>
+  <div class="legend"><h3>Созвездие команды</h3>
+    <p>Выбери звезду, чтобы узнать, кто за ней.</p>
+    <output id="starInfo"></output>
+  </div>
+</div>
 <div id="roster"></div></section>
 <section class="wrap page" id="rules">
         <div class="rules-block">
@@ -142,7 +150,7 @@
             <li>12.2. После ухода участник обязан вернуть доступы, если они были выданы.</li>
           </ul>
 
-          <div class="rules-footer">BTZProduction — это команда. Здесь делают контент.</div>
+          <div class="rules-footer">BTZProduction — это команда. Здесь делают контент.<button id="secret" aria-label="Две души">✧</button></div>
         </div>
 </section>
 <section class="wrap page" id="join">
@@ -160,6 +168,8 @@
           <a class="join-cta" href="https://t.me/BTZhoraBot" target="_blank" rel="noopener noreferrer">Написать боту @BTZhoraBot</a>
 </section>
 </main>
+<dialog id="souls" aria-label="Две души. Нажми на экран или Escape, чтобы вернуться"><canvas></canvas></dialog>
+<div id="egg" role="status"></div>
 <footer class="wrap row"><strong>© 2026 BTZProduction</strong>
 <a href="https://www.tiktok.com/@btzhora">TikTok</a><a href="https://www.youtube.com/@btzhora">YouTube</a><a href="https://t.me/BTZhoraTG">Telegram</a><a href="https://discord.gg/A8a4HSJ63e">Discord</a><a href="https://site.relaywatch.duckdns.org/">Партнёр ↗ Relay Watch</a></footer>
 <dialog id="viewer" aria-label="Просмотр арта"><button class="close" aria-label="Закрыть">×</button><img alt=""><div class="row"><button data-art="-1" aria-label="Предыдущий арт">←</button><span></span><button data-art="1" aria-label="Следующий арт">→</button></div></dialog>
