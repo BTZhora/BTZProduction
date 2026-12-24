@@ -982,7 +982,6 @@
       <button class="tab-btn" type="button" data-tab="members" id="tabbtn-members" role="tab" aria-selected="false" aria-controls="tab-members" tabindex="-1">Состав</button>
       <button class="tab-btn" type="button" data-tab="rules" id="tabbtn-rules" role="tab" aria-selected="false" aria-controls="tab-rules" tabindex="-1">Правила</button>
       <button class="tab-btn" type="button" data-tab="join" id="tabbtn-join" role="tab" aria-selected="false" aria-controls="tab-join" tabindex="-1">Как вступить</button>
-      <button class="tab-btn" type="button" data-tab="lobby" id="tabbtn-lobby" role="tab" aria-selected="false" aria-controls="tab-lobby" tabindex="-1">🌐 Лобби</button>
     </nav>
 
     <main id="tab-content">
@@ -1394,7 +1393,7 @@
   var tabPanels = Array.prototype.slice.call(document.querySelectorAll('.tab-panel'));
 
   var TAB_STORAGE_KEY = 'btz_active_tab';
-  var VALID_TABS = ['about', 'members', 'rules', 'join', 'lobby'];
+  var VALID_TABS = ['about', 'members', 'rules', 'join'];
 
   var currentData = null;
   var lastJsonString = '';
@@ -2613,9 +2612,8 @@
     }
     requestAnimationFrame(gameLoop);
   }
-  initLobby();
-
 })();
 </script>
 </body>
 </html>
+
