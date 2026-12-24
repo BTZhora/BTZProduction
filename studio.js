@@ -1,5 +1,9 @@
 'use strict'
-const DIRECTOR_ORDER = ['owner', 'general', 'production', 'creative', 'brand', 'art', 'lit', 'nya'];
+const leadership = {owner:['BTZhora','lipMellie'], general:['Onlyyy43','Nickfinder']}
+const roleColors = {
+  owner:'#ffd1dc', general:'#d8c2ff', production:'#ffd8c2', creative:'#d8c2ff',
+  brand:'#c2ffd8', art:'#ffd8cc', lit:'#d8d0e8', nya:'#ffb8d8'
+}
 const DIRECTOR_TITLES = {
   owner: 'Основатель', general: 'Генеральный директор', production: 'Продакшн-директор',
   creative: 'Креатив-директор', brand: 'Бренд-директор', art: 'Арт-директор',
@@ -311,11 +315,10 @@ function render() {
     }
     if (card.children.length>1) roster.append(card)
   }
-  group('Руководство',DIRECTOR_ORDER.filter(k=>!team.value||k===team.value).flatMap(k=>{
-    const entry=data.directors?.[k]
-    const names=typeof entry==='string'?entry.split(',').map(name=>name.trim()):[entry]
-    return names.map(name=>[name,DIRECTOR_TITLES[k]])
-  }))
+  group('Руководство',[
+    ...Object.entries(leadership).flatMap(([key,names])=>names.map(name=>[name,DIRECTOR_TITLES[key]])),
+    ...TEAM_ORDER.filter(k=>!team.value||k===team.value).map(k=>[data.directors?.[k],DIRECTOR_TITLES[k]])
+  ])
   for (const k of TEAM_ORDER) {
     if (team.value && team.value!==k) continue
     group(TEAM_NAMES[k],RANK_ORDER.flatMap(rank=>(data.teams[k]?.[rank]||[]).map(member=>[member,RANK_TITLES[rank]])))

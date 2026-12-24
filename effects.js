@@ -30,66 +30,88 @@
   })
 
   const map = $('#map'), lines = $('#map svg'), info = $('#starInfo')
-  let signature, selected=''
+  const compact=matchMedia('(max-width:760px)')
+  let signature, selected=leadership.owner[0]
   function drawStars() {
-    const people = new Map()
-    for (const row of all('#roster article div')) {
-      const group = row.parentElement.querySelector('h3').textContent
-      const label = row.querySelector('small').textContent
-      for (const nick of row.querySelector('strong').textContent.split(',')) {
-        const name=nick.trim()
-        if (!name) continue
-        const person=people.get(name) || {name,roles:[],online:false}
-        person.roles.push(group==='Руководство'?label:group+' · '+label)
-        person.online ||= !!row.querySelector('.online')
-        people.set(name,person)
-      }
-    }
-    const stars = [...people.values()]
-    const next=JSON.stringify(stars)
+    if (!data) return
+    const mobile=compact.matches
+    const query=search.value.trim().toLowerCase()
+    const next=JSON.stringify([mobile,query,team.value,data.directors,data.teams])
     if (signature===next) return
     signature=next
-    $('#sky').hidden=!stars.length
+    $('#sky').hidden=false
     lines.replaceChildren()
-    map.querySelectorAll('button').forEach(el=>el.remove())
-    info.replaceChildren()
-    if (!stars.length) return
-    function connect(a,b) {
+    map.querySelectorAll('button,i').forEach(el=>el.remove())
+    const named=[]
+    function connect([x1,y1],[x2,y2],color,opacity=.48) {
       const line=document.createElementNS(lines.namespaceURI,'line')
-      for (const [key,value] of Object.entries({x1:a.x,y1:a.y,x2:b.x,y2:b.y})) line.setAttribute(key,value)
+      for (const [key,value] of Object.entries({x1,y1,x2,y2,stroke:color,opacity})) line.setAttribute(key,value)
       lines.append(line)
     }
-    const placed=[{x:200,y:200}]
-    const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
-    stars.forEach((person,i)=>{
-      // Golden angle keeps neighbours apart as the roster changes.
-      const angle=i*2.39996-1.3
-      const radius=Math.sqrt(52**2+(185**2-52**2)*(i+.25)/stars.length)
-      const point={x:200+radius*Math.cos(angle),y:200+radius*Math.sin(angle)}
-      const nearest=placed.slice().sort((a,b)=>distance(a,point)-distance(b,point))
-      connect(point,nearest[0])
-      if (i%3===1 && nearest[1]) connect(point,nearest[1])
-      placed.push(point)
-      const star=append(map,'button')
-      star.style.left=point.x/4+'%'
-      star.style.top=point.y/4+'%'
-      star.style.setProperty('--offset',-(i%13)*.37+'s')
-      star.title=person.name
-      star.setAttribute('aria-label',person.name)
-      star.classList.toggle('online',person.online)
-      function select() {
-        selected=person.name
-        map.querySelector('.chosen')?.classList.remove('chosen')
-        star.classList.add('chosen')
-        info.replaceChildren()
-        append(info,'strong',person.name)
-        append(info,'span',person.roles.join(' / ')+(person.online?' · В сети':''))
+    function star([x,y],color,name,role,level) {
+      const el=append(map,name?'button':'i')
+      el.style.left=x+'%'
+      el.style.top=y+'%'
+      el.style.setProperty('--tone',color)
+      el.style.setProperty('--offset',-(x+y)%5+'s')
+      el.className=level
+      if (!name) {
+        el.setAttribute('aria-hidden','true')
+        return
       }
-      star.onclick=star.onfocus=select
-      if (selected===person.name || (!people.has(selected) && i===0)) select()
-    })
+      append(el,'span',name)
+      el.title=role
+      el.setAttribute('aria-label',name+' — '+role)
+      function select() {
+        selected=name
+        map.querySelector('.chosen')?.classList.remove('chosen')
+        el.classList.add('chosen')
+        info.textContent=name+' · '+role
+        info.style.color=color
+      }
+      el.onclick=el.onfocus=select
+      named.push({name,select})
+    }
+    const owners=mobile?[[33,49],[67,49]]:[[42,48],[58,48]]
+    const generals=mobile?[[50,33],[50,65]]:[[28,48],[72,48]]
+    connect(...owners,roleColors.owner,.85)
+    for (let side=0;side<2;side++) {
+      star(owners[side],side?roleColors.owner:'#fff',leadership.owner[side],DIRECTOR_TITLES.owner,side?'founder pink':'founder')
+      star(generals[side],roleColors.general,leadership.general[side],DIRECTOR_TITLES.general,'general')
+      connect(owners[side],generals[side],roleColors.general,.75)
+      if (mobile) connect(owners[1-side],generals[side],roleColors.general)
+    }
+    // Each half fans out from its general director. Empty roles have no nickname.
+    const branches=[['production','brand','art'],['creative','lit','nya']]
+    branches.forEach((keys,side)=>keys.forEach((key,slot)=>{
+      if (team.value && team.value!==key) return
+      const nick=entry=>typeof entry==='string'?entry:entry?.name || ''
+      const director=nick(data.directors?.[key]).trim()
+      const members=new Set(RANK_ORDER.flatMap(rank=>data.teams[key]?.[rank]||[]).map(nick)
+        .filter(name=>name && name.toLowerCase().includes(query)))
+      if (!members.size && (!director || !director.toLowerCase().includes(query))) return
+      const color=roleColors[key]
+      const sign=side?1:-1
+      const point=mobile?[19+31*slot,side?80:18]:[50+sign*(slot===1?35:29),21+27*slot]
+      connect(generals[side],point,color)
+      star(point,color,director,DIRECTOR_TITLES[key],'director')
+      for (let i=0;i<members.size;i++) {
+        const angle=(i*2.39996)%Math.PI
+        const r=Math.sqrt((i+1)/members.size)
+        const spread=Math.cos(angle)*r
+        const reach=(.32+.68*Math.sin(angle)*r)
+        const leaf=mobile
+          ? [point[0]+spread*13,point[1]+sign*(side?5+reach*10:reach*14)]
+          : [point[0]+sign*reach*(slot===1?12:17),point[1]+spread*11]
+        connect(point,leaf,color,.3)
+        star(leaf,color,null,null,'satellite')
+      }
+    }))
+    const match=named.find(p=>query && p.name.toLowerCase().includes(query))
+    ;(match || named.find(p=>p.name===selected) || named[0]).select()
   }
   $('#roster').addEventListener('render',drawStars)
+  compact.addEventListener('change',drawStars)
   drawStars()
 
   const room=$('#souls'), canvas=room.querySelector('canvas')
