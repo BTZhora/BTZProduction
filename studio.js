@@ -146,7 +146,7 @@ document.addEventListener('click', e=>{
   const ring = append(document.body,'i')
   Object.assign(ring.style, {
     position:'fixed', left:e.clientX-10+'px', top:e.clientY-10+'px',
-    width:'20px', height:'20px', border:'2px solid #ff642c',
+    width:'20px', height:'20px', border:'2px solid var(--accent)',
     borderRadius:'50%', pointerEvents:'none', zIndex:3
   })
   ring.animate([{transform:'scale(.3)'},{transform:'scale(2.6)',opacity:0}],380)
@@ -214,9 +214,12 @@ viewer.onkeydown = e=>{
   if (e.key==='ArrowLeft') showArt(current-1)
 }
 for (const button of all('.close')) button.onclick = ()=>button.closest('dialog').close()
+const historyList = $('#events')
 json('timeline.json').then(events=>{
+  if (!events.length) return
+  historyList.replaceChildren()
   for (const event of events) {
-    const card = append($('#events'),'article')
+    const card = append(historyList,'article')
     if (event.image) {
       const image = append(card,'img')
       image.alt = ''
@@ -226,7 +229,48 @@ json('timeline.json').then(events=>{
     append(card,'h3',event.title)
     append(card,'p',event.description)
   }
-}).catch(()=>$('#events').hidden=true)
+}).catch(()=>{/* Keep the inline history when opened offline. */}).finally(setupTimeline)
+
+function setupTimeline() {
+  const cards = [...historyList.querySelectorAll('article')]
+  const nodes = cards.map(card=>append(card,'i'))
+  nodes.forEach(node=>node.className='node')
+  const signal = append(historyList,'i')
+  signal.className='signal'
+  let animations = []
+  function animateBranch() {
+    animations.forEach(animation=>animation.cancel())
+    animations=[]
+    const height=historyList.offsetHeight
+    if (reduced.matches || !height) return
+    const duration=Math.max(6000,cards.length*2200)
+    const timing={duration,iterations:Infinity}
+    const move = fraction=>'translateY('+(fraction*height-signal.offsetHeight)+'px)'
+    animations.push(signal.animate([
+      {transform:move(0),opacity:0},
+      {transform:move(.09),opacity:1,offset:.072},
+      {transform:move(.91),opacity:1,offset:.728},
+      {transform:move(1),opacity:0,offset:.8},
+      {transform:move(1),opacity:0}
+    ],timing))
+    cards.forEach((card,i)=>{
+      const delay=duration*.8*(card.offsetTop+37)/height
+      const pulse={...timing,delay}
+      animations.push(nodes[i].animate([
+        {transform:'scale(1.45)',background:'white',boxShadow:'0 0 22px 6px #bc91ff'},
+        {transform:'scale(1)',offset:.18},
+        {transform:'scale(1)'}
+      ],pulse),card.querySelector('time').animate([
+        {color:'white',textShadow:'0 0 14px #c5a6ff'},
+        {color:'var(--accent)',textShadow:'none',offset:.2},
+        {color:'var(--accent)',textShadow:'none'}
+      ],pulse))
+    })
+  }
+  animateBranch()
+  new ResizeObserver(animateBranch).observe(historyList)
+  reduced.addEventListener('change',animateBranch)
+}
 
 const role = $('#role'), team = $('#team'), search = $('#search')
 for (const key of TEAM_ORDER) {
