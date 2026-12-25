@@ -130,6 +130,40 @@
     return sprite
   }
   const lights=[glow('255,220,80'),glow('202,165,255')]
+  const voices=[
+    ['Было больно...', 'Он не специально', 'Мне страшно'],
+    ['Плохой кот..', 'За что?', 'Почему именно я...?']
+  ]
+  const whisper=append(room,'span')
+  whisper.className='soul-whisper'
+  whisper.setAttribute('role','status')
+  const lastLine=[-1,-1]
+  let speaker, whisperTimer
+  function scheduleWhisper() {
+    clearTimeout(whisperTimer)
+    if (!room.open || document.hidden) return
+    whisperTimer=setTimeout(()=>{
+      if (!room.open || document.hidden) return
+      const options=voices[speaker].map((_,i)=>i).filter(i=>i!==lastLine[speaker])
+      const index=options[Math.floor(Math.random()*options.length)]
+      lastLine[speaker]=index
+      whisper.textContent=voices[speaker][index]
+      whisper.style.color=speaker?'#caa5ff':'#ffdc50'
+      whisper.classList.add('speaking')
+      resizeRoom()
+      whisperTimer=setTimeout(()=>{
+        whisper.textContent=''
+        whisper.classList.remove('speaking')
+        speaker=1-speaker
+        scheduleWhisper()
+      },7200)
+    },60000+Math.random()*90000)
+  }
+  function clearWhisper() {
+    clearTimeout(whisperTimer)
+    whisper.classList.remove('speaking')
+    whisper.textContent=''
+  }
   function paint(ms) {
     if (!room.open) return
     const t=reduced.matches ? .65:ms/1000
@@ -143,6 +177,10 @@
         const r=unit*(.162+.022*Math.sin(u*1.15))
         const x=width/2+r*Math.cos(angle)
         const y=height/2+r*Math.sin(angle)
+        if (i===0 && index===speaker && whisper.textContent) {
+          whisper.style.left=(x/width*100)+'%'
+          whisper.style.top=(y/height*100)+'%'
+        }
         const size=unit*(i===0 ? .26:.075*f)*(1+.09*Math.cos(u*3+index))
         ctx.globalAlpha=i===0?1:.27*f*f
         ctx.drawImage(sprite,x-size/2,y-size/2,size,size)
@@ -160,10 +198,19 @@
   }
   $('#secret').onclick=()=>{
     room.showModal()
+    speaker=Math.random()<.5?0:1
+    scheduleWhisper()
     resizeRoom()
   }
   room.onclick=()=>room.close()
-  room.onclose=()=>cancelAnimationFrame(frameId)
+  room.onclose=()=>{
+    cancelAnimationFrame(frameId)
+    clearWhisper()
+  }
+  document.addEventListener('visibilitychange',()=>{
+    clearWhisper()
+    scheduleWhisper()
+  })
   window.addEventListener('resize',resizeRoom)
   reduced.addEventListener('change',resizeRoom)
 })()

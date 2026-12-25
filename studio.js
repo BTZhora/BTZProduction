@@ -201,7 +201,7 @@ function gallery(items) {
     button.onclick = ()=>showArt(i)
   })
 }
-json('arts.json').then(gallery).catch(()=>gallery(['1','2','3','4','5','6','stallit1','stallit2'].map((id,i)=>({src:'Arts/'+id+'.png',author:i<3?'BTZhora':'Stallit'}))))
+json('arts.json').then(gallery).catch(()=>gallery(['1','2','3','4','5','6','stallit1','stallit2','DarkCastle','BTZ','stallit-car'].map((id,i)=>({src:'Arts/'+id+'.png',author:i<3?'BTZhora':'Stallit'}))))
 for (const button of all('[data-scroll]')) button.onclick = ()=>{
   if (!strip.firstChild) return
   const step = strip.children[1]?.offsetLeft-strip.firstChild.offsetLeft || strip.clientWidth
