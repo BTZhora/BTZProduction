@@ -355,6 +355,14 @@ async function refresh() {
   } finally { busy=false }
   render()
 }
+for (const button of all('[data-rule-target]')) {
+  button.onclick = () => {
+    const section = document.getElementById(button.dataset.ruleTarget)
+    section.open = true
+    section.querySelector('summary').focus({preventScroll:true})
+    section.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'})
+  }
+}
 function route() {
   const id=location.hash.slice(1)
   const active=['gallery','members','rules','join'].includes(id)?id:'home'
