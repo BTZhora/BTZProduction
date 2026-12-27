@@ -1,8 +1,8 @@
 (() => {
   'use strict';
   const product = {
-    AVITO_URL: '',
-    name: 'BTZhora', price: 350, count: 30, diameter: 37, stickers: 9
+    AVITO_URL: 'https://www.avito.ru/cheboksary/kollektsionirovanie/limitirovannyy_merch_ot_btzhora_8506714285',
+    name: 'BTZhora', price: 350, count: 30, diameter: 38, stickers: 9
   };
   const $ = sel => document.querySelector(sel);
   const $$ = sel => Array.from(document.querySelectorAll(sel));
