@@ -363,21 +363,35 @@ for (const button of all('[data-rule-target]')) {
     section.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'})
   }
 }
+const menu=$('header nav')
+menu.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  const links=Array.from(menu.querySelectorAll('a'))
+  const index=links.indexOf(event.target)
+  const next={Home:0, End:links.length-1, ArrowLeft:(index+links.length-1)%links.length, ArrowRight:(index+1)%links.length}
+  if (index<0 || !Object.hasOwn(next,event.key)) return
+  event.preventDefault()
+  links[next[event.key]].focus()
+})
 function route() {
   const id=location.hash.slice(1)
-  const active=['gallery','members','rules','join'].includes(id)?id:'home'
+  const active=['gallery','members','rules','join','merch'].includes(id)?id:'home'
   for (const section of all('main > section')) section.hidden=section.id!==(active==='gallery'?'home':active)
   for (const link of all('nav a')) {
     if (link.hash==='#'+active) link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')
   }
+  const selected=menu.querySelector('[aria-current]')
+  if (menu.scrollWidth>menu.clientWidth) menu.scrollLeft=selected.offsetLeft-menu.offsetLeft-(menu.clientWidth-selected.offsetWidth)/2
+  if (active==='merch') $('#drop-title').focus({preventScroll:true})
   if (active==='gallery') $('#gallery').scrollIntoView()
   else window.scrollTo(0,0)
   refresh()
 }
 window.addEventListener('hashchange',()=>{
+  if ($('#drop-viewer').open) $('#drop-viewer').close()
   if ($('#souls').open) $('#souls').close()
-  if (!reduced.matches && document.startViewTransition) document.startViewTransition(route)
+  if (location.hash!=='#merch' && !reduced.matches && document.startViewTransition) document.startViewTransition(route)
   else route()
 })
 document.addEventListener('visibilitychange',refresh)

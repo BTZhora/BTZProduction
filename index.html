@@ -15,17 +15,21 @@
 <link rel="stylesheet" href="studio.css">
 <script defer src="studio.js"></script>
 <script defer src="effects.js"></script>
+<link rel="stylesheet" href="merch.css">
+<script defer src="merch.js"></script>
 </head>
 <body>
 <header><div class="wrap row">
 <a class="logo" href="#home"><img src="icon.png" width="54" height="54" alt="">BTZ<span>Production</span></a>
 <nav aria-label="Разделы сайта">
 <a href="#home">Главная</a><a href="#gallery">Галерея</a><a href="#members">Команда</a><a href="#rules">Правила</a><a href="#join">Как вступить</a>
+<a href="#merch">Мерч</a>
 </nav>
 <button id="support"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21 3 12C-3 5 6-1 12 6 18-1 27 5 21 12Z"/></svg>Поддержать</button>
 </div></header>
 <main>
 <section id="home">
+<div class="home-banner">
 <div class="hero">
 <div class="scene"><img id="cover" src="Arts/4.png" fetchpriority="high" alt="Арт Stallit"></div>
 <div class="wrap stage">
@@ -40,6 +44,12 @@
 <div class="controls"><span id="frame">01</span><span class="track"></span>03
 <button aria-label="Предыдущий кадр" data-frame="-1">←</button><button aria-label="Следующий кадр" data-frame="1">→</button></div>
 </div></div>
+<a class="drop promo" href="#merch"><div class="tiny">Drop #001</div><strong>Мерч <span data-field="name"></span></strong>
+<div class="mini"><img class="paint" src="media/drop001/paint.svg" width="800" height="630" alt=""><img class="miniSheet" src="media/drop001/stickers.webp" width="1176" height="1337" alt=""><img class="miniPin" src="media/drop001/pin.webp" width="1254" height="1254" alt=""></div>
+<div class="promoTxt">Значок + <span data-field="stickers"></span> стикеров</div>
+<div class="promoFoot"><b><span data-field="price"></span></b><span>Смотреть <svg class="icon" aria-hidden="true"><use href="#drop-go"/></svg></span></div>
+</a>
+</div>
 <div class="wrap section" id="gallery">
 <div class="row"><h2>Арты команды</h2><div class="arrows"><button aria-label="Назад по галерее" data-scroll="-1">←</button><button aria-label="Вперёд по галерее" data-scroll="1">→</button></div></div>
 <div id="strip"></div>
@@ -230,6 +240,46 @@
           <p>Не подошли с первого раза? Это не приговор — можно попробовать позже, прокачав навык. Мы ценим тех, кто возвращается подготовленным.</p>
           <a class="join-cta" href="https://t.me/BTZhoraBot" target="_blank" rel="noopener noreferrer">Написать боту @BTZhoraBot</a>
 </section>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="drop-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5H19V18"/></symbol>
+<symbol id="drop-go" viewBox="0 0 24 24"><path d="M3 12H21M13 4L21 12L13 20"/></symbol>
+<symbol id="drop-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16.1 16.1 5 5M7 10.5h7m-3.5-3.5v7"/></symbol>
+<symbol id="drop-close" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></symbol>
+</defs></svg>
+<section id="merch" class="drop" hidden aria-labelledby="drop-title">
+<div class="main">
+<div class="lead">
+<div class="drop-stamp"><b>DROP #001</b><span>Тираж <span data-field="count"></span> наборов</span></div>
+<h1 id="drop-title" tabindex="-1"><span>МЕРЧ<img alt="" src="media/drop001/rays.svg" width="96" height="86"></span><br><em><span data-field="name"></span><img alt="" src="media/drop001/ink.svg" width="406" height="36"></em></h1>
+</div>
+<div class="order">
+<p>Металлический значок <span data-field="diameter"></span>&nbsp;мм<br>и&nbsp;<span data-field="stickers"></span>&nbsp;стикеров в&nbsp;одном наборе.</p>
+<div class="pay"><strong><span data-field="price"></span></strong>
+<a class="action" id="buy" target="_blank" rel="noopener noreferrer" hidden>Купить на Авито <svg class="icon" aria-hidden="true"><use href="#drop-out"/></svg></a>
+<button class="action" disabled>Ссылка на Авито скоро появится</button>
+</div>
+</div>
+<div class="visual" data-view="set">
+<div class="drop-stage">
+<img src="media/drop001/paint.svg" width="800" height="630" class="paint" alt="">
+<div class="motion">
+<button class="paper" data-zoom="stickers" aria-label="Увеличить лист стикеров"><span class="drift"><img alt="Лист с девятью чиби-стикерами Жоры" src="media/drop001/stickers.webp" width="1176" height="1337"></span></button>
+<button class="badge" data-zoom="pin" aria-label="Увеличить значок"><span class="drift"><img alt="Чёрно-белый значок BTZProduction, DROP #001" src="media/drop001/pin.webp" width="1254" height="1254"></span></button>
+</div>
+<div class="note" aria-hidden="true"><span data-field="diameter"></span> мм<img alt="" src="media/drop001/arrow.svg" width="129" height="92"></div>
+<button class="expand round" aria-label="Рассмотреть набор"><svg class="icon" aria-hidden="true"><use href="#drop-zoom"/></svg></button>
+</div>
+<div class="switch" role="group" aria-label="Что показать"><button aria-pressed="true" data-view="set">Весь набор</button><button aria-pressed="false" data-view="stickers">Стикеры</button><button aria-pressed="false" data-view="pin">Значок</button></div>
+</div>
+</div>
+<div class="line"><h2>Все <span data-field="stickers"></span> стикеров</h2><span>Нажми, чтобы рассмотреть</span></div>
+<div class="emotes" aria-label="Стикеры"></div>
+</section>
+<dialog id="drop-viewer" class="drop" aria-labelledby="drop-caption">
+<button class="x round" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#drop-close"/></svg></button>
+<div class="viewBox"></div>
+<div class="caption"><button class="prev round" aria-label="Назад"><svg class="icon" aria-hidden="true"><use href="#drop-go"/></svg></button><h2 id="drop-caption" aria-live="polite"></h2><button class="next round" aria-label="Вперёд"><svg class="icon" aria-hidden="true"><use href="#drop-go"/></svg></button></div>
+</dialog>
 </main>
 <dialog id="souls" aria-label="Две души. Нажми на экран или Escape, чтобы вернуться"><canvas></canvas></dialog>
 <div id="egg" role="status"></div>
